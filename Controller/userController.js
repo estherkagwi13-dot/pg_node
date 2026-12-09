@@ -1,73 +1,65 @@
-import database from '../Db/database.js'
-const users = database.users
-let nextId = Math.max(...users.map((u) => u.id)) + 1
+import pool from '../Db/database.js'
+
 //get all users 
-export const getAllUsers = (req, res) => {
-    return res.json(users)
+export const getAllUsers = async (req, res) => {
+    const result = await pool.query('SELECT * FROM users')
+    return res.json(result.rows)
 }
 
 //get user profile
-export const getUserProfile = (req, res) => {
+export const getUserProfile = async (req, res) => {
     const id = req.params.id
-    const user = users.find((u) => u.id === Number(id))
-    if (!user) {
-        return res.status(404).json({ error: 'User not found!' })
+    try {
+        const result = await pool.query('SELECT * FROM users WHERE userId=$1', [id])
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'User not found!' })
+        }
+        return res.json(result.rows[0])
+    } catch (err) {
+        return res.status(404).json({ error: 'Invalid user Id!' })
     }
-    return res.json(user)
 }
 
+
 //get by role
-export const getUserByRole = (req, res) => {
+export const getUserByRole = async (req, res) => {
     const role = req.params.role
-    const userByRole = users.filter((u) => u.role === role)
-    if (userByRole.length === 0) {
+    const result = await pool.query('SELECT * FROM users WHERE role=$1', [role])
+    if (result.rows.length === 0) {
         return res.status(404).json({ error: 'No users with that role!' })
     }
-    return res.json(userByRole)
+    return res.json(result.rows)
 }
 
 //add a new user
-export const addUser = (req, res) => {
-    const { fullname, email, role, is_active } = req.body
-    if (!fullname || !email || !role || !is_active) {
-        return res.status(404).json({ error: 'All fields are required!' })
+export const addUser = async (req, res) => {
+    const { username, email, fullname, role } = req.body
+    if (!username || !email || !fullname || !role) {
+        return res.status(400).json({ error: 'All fields are required!' })
     }
-    const newUser = {
-        id: nextId++,
-        fullname,
-        email,
-        role,
-        is_active
-    }
-    users.push(newUser)
+    const result = await pool.query(
+        'INSERT INTO users(username,email,fullname,role)VALUES($1,$2,$3,$4)RETURNING *',
+        [username, email, fullname, role]
+    )
 
     return res.status(201).json({
         message: 'New user added successfully!',
-        users
-    })
+        user:result.rows[0]
+    })   
 }
 
-//update a user
-export const updateUser = (req, res) => {
+//update a user//   debug and test 
+export const updateUser = async (req, res) => {
     const id = req.params.id
-    const { newFullname, newEmail, newRole, is_active } = req.body
-    const user = users.find((user) => user.id === Number(id))
-    if (!user) {
+    const { newFullname, newEmail, newRole,} = req.body
+    const result = await pool.query(
+        'UPDATE users SET fullname=$1, email=$2, role=$3 WHERE userId=$4 RETURNING *',
+        [newFullname,newEmail,newRole,id]
+    )
+    if (result.rows.length===0) {
         return res.status(404).json({ error: 'User not found' })
     }
-    if (newFullname) {
-        user.fullname = newFullname
-    }
-    if (newEmail) {
-        user.email = newEmail
-    }
-    if (newRole) {
-        user.role = newRole
-    }
-    if (is_active) {
-        user.is_active = is_active
-    }
-    return res.json(users)
+    return res.json(result.rows[0])
 }
 
 //deleting a user
