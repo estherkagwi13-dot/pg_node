@@ -1,8 +1,8 @@
 //ALWAYS UPDATE THIS FILE WHEN YOU CREATE A NEW ROUTE OR CONTROLLER
-import 'dotenv/config'
+import 'dotenv/config' //loads .env into process.env
 import express from 'express'
-import chalk from 'chalk'    
-import './Db/database.js'
+import chalk from 'chalk'       
+import './Db/database.js' //importing the pool file
 //update routes 
 /*
 import userRoute from './Routes/userRoute.js'
@@ -25,16 +25,8 @@ app.use('/order', orderRoutes)
 app.get('/health', (req, res) => {
     res.json({ status: 'ok' })
 })
-/* testing the server
-app.get('/all',(req, res)=>{
-    res.json(users)
-})
-*/
+
 //create a server
 const port=process.env.PORT
-app.listen(port,()=>console.log(chalk.cyanBright(`server is running on http://localhost${port}`)))
-/**BEFORE
-app.listen(3003, () => {
-    console.log(chalk.magenta('server is running on http://localhost:3003'))
-})    
-    */
+app.listen(port,()=>console.log(chalk.cyanBright(`server is running on http://localhost:${port}`)))
+
