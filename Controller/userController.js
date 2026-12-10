@@ -1,4 +1,5 @@
 import pool from '../Db/database.js'
+import bcrypt from 'bcrypt'
 
 //get all users 
 export const getAllUsers = async (req, res) => {
@@ -36,14 +37,15 @@ export const getUserByRole = async (req, res) => {
 
 //add a new user
 export const addUser = async (req, res) => {
-    const { username, email, fullname, role } = req.body
-    if (!username || !email || !fullname || !role) {
+    const { username, email, fullname, role, password } = req.body
+    if (!username || !email || !fullname || !role ||!password) {
         return res.status(400).json({ error: 'All fields are required!' })
     }
     try {
+        const hashedPassword=await bcrypt.hash(password,10)
         const result = await pool.query(
-            'INSERT INTO users(username,email,fullname,role)VALUES($1,$2,$3,$4)RETURNING *',
-            [username, email, fullname, role]
+            'INSERT INTO users(username,email,fullname,role,password)VALUES($1,$2,$3,$4,$5)RETURNING *',
+            [username, email, fullname, role,hashedPassword]
         )
 
         return res.status(201).json({
@@ -60,12 +62,12 @@ export const addUser = async (req, res) => {
 //update a user//   debug and test 
 export const updateUser = async (req, res) => {
     const id = req.params.id
-    const { newFullname, newEmail, newRole } = req.body
+    const { newFullname, newEmail, newRole,newPassword } = req.body
     try {
         const result = await pool.query(
             // 'UPDATE users SET fullname=$1, email=$2, role=$3 WHERE userId=$4 RETURNING *',//all values needed for editing
-            'UPDATE users SET fullname=COALESCE($1, fullname),email=COALESCE($2, email),role=COALESCE($3,role) WHERE  userId=$4 RETURNING*',//just the value for editing
-            [newFullname, newEmail, newRole, id]
+            'UPDATE users SET fullname=COALESCE($1, fullname),email=COALESCE($2, email),role=COALESCE($3,role),password=COALESCE($4,password) WHERE  userId=$5 RETURNING*',//just the value for editing
+            [newFullname, newEmail, newRole, newPassword, id]
         )
         if (result.rows.length === 0) {
             return res.status(404).json({ error: 'User not found' })
