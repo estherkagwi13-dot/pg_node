@@ -51,7 +51,7 @@ export const addUser = async (req, res) => {
 //update a user//   debug and test 
 export const updateUser = async (req, res) => {
     const id = req.params.id
-    const { newFullname, newEmail, newRole,} = req.body
+    const { newFullname, newEmail, newRole} = req.body
     const result = await pool.query(
         'UPDATE users SET fullname=$1, email=$2, role=$3 WHERE userId=$4 RETURNING *',
         [newFullname,newEmail,newRole,id]
@@ -63,16 +63,19 @@ export const updateUser = async (req, res) => {
 }
 
 //deleting a user
-export const deleteUser = (req, res) => {
+export const deleteUser = async(req, res) => {
     const userId = req.params.id
-    const userIndex = users.findIndex((user) => user.id === Number(userId))
-    if (userIndex === -1) {
+    const result=await pool.query(
+        'DELETE FROM users WHERE userId=$1 RETURNING *',
+        [userId]
+    )
+    
+    if (result.rows.length === 0) {
         return res.status(404).json({ error: 'User does not exist!!' })
     }
-    const deleteUser = users.splice(userIndex, 1)
 
     return res.json({
         message: 'User Deleted Successfully!',
-        user: deleteUser[0]
+        user: result.rows[0]
     })
 }
