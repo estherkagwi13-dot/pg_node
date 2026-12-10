@@ -16,7 +16,10 @@ export const getUserProfile = async (req, res) => {
         }
         return res.json(result.rows[0])
     } catch (err) {
-        return res.status(404).json({ error: 'Invalid user Id!' })
+        if (err.code === '22P02') {
+            return res.status(400).json({ error: 'Invalid user Id!' })
+        }
+        return res.status(500).json({ error: 'Something went wrong!' })
     }
 }
 
@@ -37,45 +40,67 @@ export const addUser = async (req, res) => {
     if (!username || !email || !fullname || !role) {
         return res.status(400).json({ error: 'All fields are required!' })
     }
-    const result = await pool.query(
-        'INSERT INTO users(username,email,fullname,role)VALUES($1,$2,$3,$4)RETURNING *',
-        [username, email, fullname, role]
-    )
+    try {
+        const result = await pool.query(
+            'INSERT INTO users(username,email,fullname,role)VALUES($1,$2,$3,$4)RETURNING *',
+            [username, email, fullname, role]
+        )
 
-    return res.status(201).json({
-        message: 'New user added successfully!',
-        user:result.rows[0]
-    })   
+        return res.status(201).json({
+            message: 'New user added successfully!',
+            user: result.rows[0]
+        })
+    } catch (err) {
+        if (err.code === '22001') {
+            return res.status(400).json({ error: 'Invalid values!' })
+        }
+        return res.status(500).json({ error: 'Something went wrong!' })
+    }
 }
-
 //update a user//   debug and test 
 export const updateUser = async (req, res) => {
     const id = req.params.id
-    const { newFullname, newEmail, newRole} = req.body
-    const result = await pool.query(
-        'UPDATE users SET fullname=$1, email=$2, role=$3 WHERE userId=$4 RETURNING *',
-        [newFullname,newEmail,newRole,id]
-    )
-    if (result.rows.length===0) {
-        return res.status(404).json({ error: 'User not found' })
+    const { newFullname, newEmail, newRole } = req.body
+    try {
+        const result = await pool.query(
+            // 'UPDATE users SET fullname=$1, email=$2, role=$3 WHERE userId=$4 RETURNING *',//all values needed for editing
+            'UPDATE users SET fullname=COALESCE($1, fullname),email=COALESCE($2, email),role=COALESCE($3,role) WHERE  userId=$4 RETURNING*',//just the value for editing
+            [newFullname, newEmail, newRole, id]
+        )
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'User not found' })
+        }
+        return res.json(result.rows[0])
+    } catch (err) {
+        if (err.code === '22P02') {
+            return res.status(400).json({ error: 'Invalid user Id!' })
+        }
+        return res.status(500).json({ error: 'Something went wrong!' })
     }
-    return res.json(result.rows[0])
 }
 
 //deleting a user
-export const deleteUser = async(req, res) => {
+export const deleteUser = async (req, res) => {
     const userId = req.params.id
-    const result=await pool.query(
-        'DELETE FROM users WHERE userId=$1 RETURNING *',
-        [userId]
-    )
-    
-    if (result.rows.length === 0) {
-        return res.status(404).json({ error: 'User does not exist!!' })
-    }
+    try {
+        const result = await pool.query(
+            'DELETE FROM users WHERE userId=$1 RETURNING *',
+            [userId]
+        )
 
-    return res.json({
-        message: 'User Deleted Successfully!',
-        user: result.rows[0]
-    })
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'User does not exist!!' })
+        }
+
+        return res.json({
+            message: 'User Deleted Successfully!',
+            user: result.rows[0]
+        })
+    } catch (err) {
+        if (err.code === '22P02') { //22P02 is postgress code for invalid text formart
+            return res.status(400).json({ error: 'Invalid user Id!' })
+        }
+        return res.status(500).json({ error: 'Something went wrong!!' })
+    }
 }
+
