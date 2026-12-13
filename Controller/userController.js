@@ -3,9 +3,13 @@ import bcrypt from 'bcrypt'
 
 //get all users 
 export const getAllUsers = async (req, res) => {
-    //const result = await pool.query('SELECT * FROM users')//everything including password
-    const result=await pool.query('SELECT userId, userName, email,fullName, role FROM users')
-    return res.json(result.rows)
+    try {
+        //const result = await pool.query('SELECT * FROM users')//everything including password
+        const result = await pool.query('SELECT userId, userName, email,fullName, role FROM users')
+        return res.json(result.rows)
+    } catch (err) {
+        return res.status(500).json({ error: 'Something went wrog!!' })
+    }
 }
 
 //get user profile
@@ -29,25 +33,29 @@ export const getUserProfile = async (req, res) => {
 //get by role
 export const getUserByRole = async (req, res) => {
     const role = req.params.role
-    const result = await pool.query('SELECT userId,userName,email,fullname,role FROM users WHERE role=$1', [role])
-    if (result.rows.length === 0) {
-        return res.status(404).json({ error: 'No users with that role!' })
+    try {
+        const result = await pool.query('SELECT userId,userName,email,fullname,role FROM users WHERE role=$1', [role])
+        if (result.rows.length === 0) {
+            return res.status(404).json({ error: 'No users with that role!' })
+        }
+        return res.json(result.rows)
+    } catch (err) {
+        return res.status(500).json({ error: 'Something went wrong!!' })
     }
-    return res.json(result.rows)
 }
 
 //add a new user
 export const addUser = async (req, res) => {
     const { username, email, fullname, role, password } = req.body
-    if (!username || !email || !fullname || !role ||!password) {
+    if (!username || !email || !fullname || !role || !password) {
         return res.status(400).json({ error: 'All fields are required!' })
     }
     try {
-        const hashedPassword=await bcrypt.hash(password,10)
+        const hashedPassword = await bcrypt.hash(password, 10)
         const result = await pool.query(
-          //  'INSERT INTO users(username,email,fullname,role,password)VALUES($1,$2,$3,$4,$5)RETURNING *',
+            //  'INSERT INTO users(username,email,fullname,role,password)VALUES($1,$2,$3,$4,$5)RETURNING *',
             'INSERT INTO users(username,email,fullname,role,password)VALUES($1,$2,$3,$4,$5)RETURNING userid,username,email,fullname,role, '
-            [username, email, fullname, role,hashedPassword]
+            [username, email, fullname, role, hashedPassword]
         )
 
         return res.status(201).json({
@@ -64,9 +72,9 @@ export const addUser = async (req, res) => {
 //update a user//   debug and test 
 export const updateUser = async (req, res) => {
     const id = req.params.id
-    const { newFullname, newEmail, newRole,newPassword } = req.body
+    const { newFullname, newEmail, newRole, newPassword } = req.body
     try {
-        const hashedPassword=newPassword? await bcrypt.hash(newPassword,10):null //ternary operator(*if else condition*)
+        const hashedPassword = newPassword ? await bcrypt.hash(newPassword, 10) : null //ternary operator(*if else condition*)
         const result = await pool.query(
             // 'UPDATE users SET fullname=$1, email=$2, role=$3 WHERE userId=$4 RETURNING *',//all values needed for editing
             'UPDATE users SET fullname=COALESCE($1, fullname),email=COALESCE($2, email),role=COALESCE($3,role),password=COALESCE($4,password) WHERE  userId=$5 RETURNING userid,username,email,fullname,role',//just the value for editing
@@ -105,8 +113,8 @@ export const deleteUser = async (req, res) => {
         if (err.code === '22P02') { //22P02 is postgress code for invalid text formart
             return res.status(400).json({ error: 'Invalid user Id!' })
         }
-        if(err.code==='23503'){//23503=>foreign key violation
-            return res.status(409).json({error:'This user is linked to other records and cant be deleted!!'})
+        if (err.code === '23503') {//23503=>foreign key violation
+            return res.status(409).json({ error: 'This user is linked to other records and cant be deleted!!' })
         }
         return res.status(500).json({ error: 'Something went wrong!!' })
     }
