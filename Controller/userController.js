@@ -65,7 +65,7 @@ export const addUser = async (req, res) => {
         return res.status(500).json({ error: 'Something went wrong!!' })
     }
 }
-//update a user//   debug and test 
+//update a user
 export const updateUser = async (req, res) => {
     const id = req.params.id
     const { newFullname, newEmail, newRole, newPassword } = req.body

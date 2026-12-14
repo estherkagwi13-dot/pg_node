@@ -1,85 +1,99 @@
-import database from '../Db/database.js'
-const products = database.products
-let nextId = Math.max(...products.map((p) => p.id)) + 1
+import pool from '../Db/database.js'
+import { listProducts, getProductById, createProduct, editProduct, removeProduct, listProductsByCategory } from '../services/productService.js'
+//const products = database.products
+//let nextId = Math.max(...products.map((p) => p.id)) + 1
 
 //get all products
-export const getAllProducts = (req, res) => {
-    return res.json(products)
+export const getAllProducts = async (req, res) => {
+    try {
+        const products = await listProducts()
+        return res.json(products)
+    } catch (err) {
+        return res.status(500).json({ error: 'Something went wrong!' })
+    }
 }
 
 //get 1 product
-export const getProduct = (req, res) => {
+export const getProduct = async (req, res) => {
     const id = req.params.id
-    const product = products.find((p) => p.id === Number(id))
-    if (!product) {
-        return res.status(404).json({ error: 'Product Not found!' })
+    try {
+        const product = await getProductById(id)
+        if (!product) {
+            return res.status(404).json({ error: 'Product Not found!!' })
+        } return res.json(product)
+    } catch (err) {
+        if (err.code === '22P02') {
+            return res.status(400).json({ error: 'Invalid Product Id!!' })
+        } return res.status(500).json({ error: 'Something went wrong!!' })
     }
-    return res.json(product)
 }
 
 //filter by category
-export const getProductByCategory = (req, res) => {
+export const getProductByCategory = async (req, res) => {
     const category = req.params.category
-    const productByCategory = products.filter((p) => p.category === category)
-    if (productByCategory.length === 0) {
-        return res.status(404).json({ error: 'No product in this category!' })
+    try {
+        const products = await listProductsByCategory(category)
+        if (products.length === 0) {
+            return res.status(404).json({ error: 'No products under that category!!' })
+        } return res.json(products)
+    } catch (err) {
+        return res.status(500).json({ error: 'Something went wrong!!' })
     }
-    return res.json(productByCategory)
 }
 //add product
-export const addProduct = (req, res) => {
-    const { product_name, description, price, category, seller_id, stock } = req.body
-    if (!product_name || !description || !price || !category || !seller_id || stock === undefined) {
+export const addProduct = async (req, res) => {
+    const { productname, productdesc, price, categoryid, userid, stock } = req.body
+    if (!productname || !description || !price || !categoryid || !userid || stock === undefined) {
         return res.status(400).json({ error: 'All fields are required for new product registration!' })
     }
-    const newProduct = {
-        id: nextId++,
-        product_name,
-        description,
-        price,
-        category,
-        seller_id,
-        stock
+    try {
+        const product = await createProduct(productname, price, productdesc, stock, categoryid, userid)
+        return res.status(201).json({
+            message: 'New product Added successfully!',
+            product
+        })
+    } catch (err) {
+        if (err.code === '22001') {
+            return res.status(400).json({ error: 'Invalid values' })
+        }
+        return res.status(500).json({ error: 'Something went wrong!!' })
     }
-    products.push(newProduct)
-    return res.status(201).json({
-        message: 'New product added successfully!',
-        products
-    })
 }
 //update product
-export const updateProduct = (req, res) => {
+export const updateProduct = async (req, res) => {
     const id = req.params.id
-    const { newProduct_name, newDescription, newPrice, newCategory, newSeller_id, newStock } = req.body
-    const product = products.find((product) => product.id === Number(id))
-    if (!product) {
-        return res.status(404).json({ error: 'Product not found!' })
+    const { newProductName, newProductDesc, newPrice, newCategoryid, newUserid, newStock } = req.body
+    try {
+        const product = await editProduct(newProductName, newPrice, newProductDesc, newStock, newCategoryid, newUserid)
+        if (!product) {
+            return res.status(404).json({ error: 'Product Not found!!' })
+        } return res.json(user)
+    } catch (err) {
+        if (err.code === '22P02') {
+            return res.status(400).json({ error: 'Invalid product Id!!' })
+        }
+        return res.status(500).json({ error: 'Something went Wrong!!' })
     }
-    if (newProduct_name) {
-        product.product_name = newProduct_name
-    } if (newDescription) {
-        product.description = newDescription
-    } if (newPrice) {
-        product.price = newPrice
-    } if (newCategory) {
-        product.category = newCategory
-    } if (newSeller_id) {
-        product.seller_id = newSeller_id
-    } if (newStock !== undefined) {
-        product.stock = newStock
-    } return res.json(products)
-
 }
 //delete product
-export const deleteProduct = (req, res) => {
+export const deleteProduct = async (req, res) => {
     const productId = req.params.id
-    const productIndex = products.findIndex((product) => product.id === Number(productId))
-    if (productIndex === -1) {
-        return res.status(404).json({ error: 'Product does not exist!!' })
+    try {
+        const product=await deleteProduct(productId)
+        if(!product){
+            return res.status(404).json({error:'Product does not exist!!'})
+        }
+        return res.json({
+            message:'Product Deleted Successfully!!',
+            product
+        })
+    } catch (err) {
+        if(err.code==='22P02'){
+            return res.status(400).json({error:'Invalid Product Id!!'})
+        }
+        if(err.code==='23503'){
+            return res.status(409).json({error:'This product is linked to other records!!'})
+        }
+        return res.status(500).json({error:'Something went wrong!!'})
     }
-    const deletedProduct = products.splice(productIndex, 1)
-    return res.json({
-        message: 'Product Deleted Successfully!',
-        product: deletedProduct[0]
-    })
 }

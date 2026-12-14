@@ -15,10 +15,10 @@ export const getUserById=async(id)=>{
     const user=await findUserById(id)
     return user
 }
-//aad user
-export const createUser=async(username,ElementInternals,fullname,role,password)=>{
+//add user
+export const createUser=async(username,email,fullname,role,password)=>{
     const hashedPassword=await bcrypt.hash(password,10)
-    const user =await insertUser(username,ElementInternals,fullname,role,hashedPassword)
+    const user =await insertUser(username,email,fullname,role,hashedPassword)
     return user
 }
 //update user
