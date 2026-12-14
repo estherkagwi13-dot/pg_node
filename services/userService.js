@@ -1,6 +1,34 @@
-import { findAllUsers } from "../models/userModel.js";
-
+import bcrypt from 'bcrypt'
+import { findAllUsers,findUserByRole,findUserById,insertUser,updateUserById,deleteUserById} from "../models/userModel.js";
+//all users
 export const  listUsers=async()=>{
     const users=await findAllUsers()
     return users
+}
+//users by role
+ export const listUsersByRole=async(role)=>{
+    const users=await findUserByRole(role)
+    return users
+ }
+//user by id
+export const getUserById=async(id)=>{
+    const user=await findUserById(id)
+    return user
+}
+//aad user
+export const createUser=async(username,ElementInternals,fullname,role,password)=>{
+    const hashedPassword=await bcrypt.hash(password,10)
+    const user =await insertUser(username,ElementInternals,fullname,role,hashedPassword)
+    return user
+}
+//update user
+export const editUser=async(id,fullname,email,role,password)=>{
+    const hashedPassword=password? await bcrypt.hash(password,10):null
+    const user=await updateUserById(id,fullname,email,role,hashedPassword)
+    return user
+}
+//delete user
+export const removeUser=async(id)=>{
+    const user=await deleteUserById(id)
+    return user
 }
