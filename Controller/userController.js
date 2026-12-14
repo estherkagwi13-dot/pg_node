@@ -1,16 +1,20 @@
 import pool from '../Db/database.js'
 import bcrypt from 'bcrypt'
+import { listUsers } from '../services/userService.js'
+
 
 //get all users 
 export const getAllUsers = async (req, res) => {
     try {
-        //const result = await pool.query('SELECT * FROM users')//everything including password
-        const result = await pool.query('SELECT userId, userName, email,fullName, role FROM users')
-        return res.json(result.rows)
+        const users = await listUsers()
+        return res.json(users)
+
     } catch (err) {
-        return res.status(500).json({ error: 'Something went wrog!!' })
+        return res.status(500).json({ error: 'Something went wrong!' })
+
     }
 }
+
 
 //get user profile
 export const getUserProfile = async (req, res) => {
@@ -54,7 +58,7 @@ export const addUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10)
         const result = await pool.query(
             //  'INSERT INTO users(username,email,fullname,role,password)VALUES($1,$2,$3,$4,$5)RETURNING *',
-            'INSERT INTO users(username,email,fullname,role,password)VALUES($1,$2,$3,$4,$5)RETURNING userid,username,email,fullname,role, '
+            'INSERT INTO users(username,email,fullname,role,password)VALUES($1,$2,$3,$4,$5)RETURNING userid,username,email,fullname,role',
             [username, email, fullname, role, hashedPassword]
         )
 
