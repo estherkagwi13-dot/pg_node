@@ -1,61 +1,89 @@
 import database from '../Db/database.js'
-const categories = database.categories
-let nextId = Math.max(...categories.map((u) => u.id)) + 1
+import { insertCategory } from '../models/categoryModel.js'
+import { listCategories, getCategoryById, createCategory, editCategory, removeCategory } from '../services/categoryService.js'
 
 //get all categories
-export const getAllCategories = (req, res) => {
-    return res.json(categories)
+export const getAllCategories = async (req, res) => {
+    try {
+        const categories = await listCategories()
+        return res.json(categories)
+    } catch (err) {
+        return res.status(500).json({ error: 'SOmething Went WRONG!!' })
+    }
 }
 
 //get 1 category
-export const getCategory = (req, res) => {
+export const getCategory = async (req, res) => {
     const id = req.params.id
-    const category = categories.find((c) => c.id === Number(id))
-    if (!category) {
-        return res.status(404).json({ error: 'Category not found!' })
+    try {
+        const category = await getCategoryById(id)
+        if (!category) {
+            return res.status(404).json({ error: 'Category not found!!' })
+        } return res.json(category)
+    } catch (err) {
+        if (err.code === '22P02') {
+            return res.status(400).json({ error: 'Invalid category id!!' })
+        }
+        return res.status(500).json({ eroor: 'Something went wrong!!' })
     }
-    return res.json(category)
 }
 //add new category
-export const addCategory = (req, res) => {
-    const {category_name}=req.body
-    if (!category_name) {
-        return res.status(400).json({ error: 'Enter category name!' })
+export const addCategory = async (req, res) => {
+    const { categoryname, categorydesc, ismain, maincategegoryid } = req.body
+    if (!categoryname || !categorydesc || !ismain || !maincategegoryid) {
+        return res.status(400).json({ error: 'Enter all fields!' })
     }
-    const newCategory = {
-        id:nextId++,
-        category_name
+    try {
+        const category = await insertCategory(categoryname, categorydesc, ismain, maincategegoryid)
+        return res.status(201).json({
+            message: 'Category Added successfully!!',
+            category
+        })
+
+    } catch (err) {
+        if (err.code === '22001') {
+            return res.status(400).json({ error: 'Invalid Values!!' })
+        }
+        return res.status(500).json({ error: 'Something went wrong!!' })
     }
-    categories.push(newCategory)
-    return res.status(201).json({
-        message: 'Category Added successfully!',
-        categories
-    })
 }
 //update a category
-export const updateCategory = (req, res) => {
+export const updateCategory = async (req, res) => {
     const id = req.params.id
-    const { newCategory_name } = req.body
-    const category = categories.find((category) => category.id === Number(id))
-    if (!category) {
-        return res.status(404).json({ error: 'Category not found' })
+    const { newCategoryname, newCategorydesc, newIsmain, newMainCategegoryid } = req.body
+    try {
+        const category = await editCategory(id, newCategoryname, newCategorydesc, newIsmain, newMainCategegoryid)
+        if (!category) {
+            return res.status(404).json({ error: 'Category Not found!!' })
+        }
+        return res.json(category)
+    } catch (err) {
+        if (err.code === '22P02') {
+            return res.status(404).json({ error: 'Invalid category Id!!' })
+        }
+        return res.status(500).json({ error: 'Something went wrong!!' })
     }
-    if (newCategory_name) {
-        category.category_name = newCategory_name
-    }
-    return res.json(categories)
 }
 
 //delete a category
-export const deleteCategory = (req, res) => {
+export const deleteCategory = async (req, res) => {
     const categoryId = req.params.id
-    const categoryIndex = categories.findIndex((category) => category.id === Number(categoryId))
-    if (categoryIndex === -1) {
-        return res.status(404).json({ error: 'Category not found' })
+    try {
+        const category = await removeCategory(categoryId)
+        if (!category) {
+            return res.status(404).json({ error: 'Category Does Not exist!!' })
+        }
+        return res.json({
+            message: 'Category Deleted Successfully!!',
+            category
+        })
+    } catch (err) {
+        if (err.code === '22P02') {
+            return res.status(400).json({ error: 'Invalid category Id' })
+        }
+        if (err.code === '23503') {
+            return res.status(409).json({ error: 'Category is linked to other records!!' })
+        }
+        return res.status(500).json({ error: 'Something Went wrong' })
     }
-    const deletedCategory = categories.splice(categoryIndex, 1)
-    return res.json({
-        message: 'Category Deleted Successfully!',
-        category: deletedCategory[0]
-    })
 }
