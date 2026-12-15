@@ -20,7 +20,7 @@ export const findProductByCategory=async(category)=>{
     return result.rows
 }
 //add new product
-export const createProduct=async(productname,price,productdesc,stock,categoryid,userid)=>{
+export const insertProduct=async(productname,price,productdesc,stock,categoryid,userid)=>{
     const result=await pool.query('INSERT INTO products(productname,price,productdesc,stock,categoryid,userid)VALUES($1,$2,$3,$4,$5,$6)RETURNING *',
         [productname,price,productdesc,stock,categoryid,userid]
     )
@@ -30,7 +30,7 @@ export const createProduct=async(productname,price,productdesc,stock,categoryid,
 export const updateProductById=async(id,productname,price,productdesc,stock,categoryid,userid)=>{
     const result =await pool.query(
         'UPDATE products SET productname=COALESCE($1,productname),price=COALESCE($2,price),productdesc=COALESCE($3,productdesc),stock=COALESCE($4,stock),categoryid=COALESCE($5,categoryid),userid=COALESCE($6,userid) WHERE productid=$7 RETURNING *',
-        [productname,price,productdesc,stock,categoryid,userid]
+        [productname,price,productdesc,stock,categoryid,userid,id]
     )
     return result.rows[0]
 }
@@ -40,4 +40,5 @@ export const deleteProductById=async(productId)=>{
         'DELETE FROM products WHERE productid=$1 RETURNING *',
         [productId]
     )
+    return result.rows[0]
 }

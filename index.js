@@ -5,8 +5,8 @@ import chalk from 'chalk'
 import './Db/database.js' //importing the pool file
 //update routes 
 import userRoute from './Routes/userRoute.js'
-/*
 import productRoutes from './Routes/productRoutes.js'
+/*
 import categoryRoutes from './Routes/categoryRoutes.js'
 import orderRoutes from './Routes/orderRoutes.js'
 */
@@ -15,9 +15,10 @@ const app = express()
 app.use(express.json())//middleware
 
 //update
-app.use('/user', userRoute)  
+app.use('/user', userRoute) 
+app.use('/product', productRoutes) 
 /*
-app.use('/product', productRoutes)
+
 app.use('/category', categoryRoutes)  
 app.use('/order', orderRoutes)
 */

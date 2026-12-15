@@ -1,7 +1,6 @@
 import pool from '../Db/database.js'
-import { listProducts, getProductById, createProduct, editProduct, removeProduct, listProductsByCategory } from '../services/productService.js'
-//const products = database.products
-//let nextId = Math.max(...products.map((p) => p.id)) + 1
+import { listProducts, getProductById, registerProduct, editProduct, removeProduct, listProductsByCategory } from '../services/productService.js'
+
 
 //get all products
 export const getAllProducts = async (req, res) => {
@@ -43,11 +42,11 @@ export const getProductByCategory = async (req, res) => {
 //add product
 export const addProduct = async (req, res) => {
     const { productname, productdesc, price, categoryid, userid, stock } = req.body
-    if (!productname || !description || !price || !categoryid || !userid || stock === undefined) {
+    if (!productname || !productdesc || !price || !categoryid || !userid || stock === undefined) {
         return res.status(400).json({ error: 'All fields are required for new product registration!' })
     }
     try {
-        const product = await createProduct(productname, price, productdesc, stock, categoryid, userid)
+        const product = await registerProduct(productname, price, productdesc, stock, categoryid, userid)
         return res.status(201).json({
             message: 'New product Added successfully!',
             product
@@ -64,10 +63,10 @@ export const updateProduct = async (req, res) => {
     const id = req.params.id
     const { newProductName, newProductDesc, newPrice, newCategoryid, newUserid, newStock } = req.body
     try {
-        const product = await editProduct(newProductName, newPrice, newProductDesc, newStock, newCategoryid, newUserid)
+        const product = await editProduct(id,newProductName, newPrice, newProductDesc, newStock, newCategoryid, newUserid)
         if (!product) {
             return res.status(404).json({ error: 'Product Not found!!' })
-        } return res.json(user)
+        } return res.json(product)
     } catch (err) {
         if (err.code === '22P02') {
             return res.status(400).json({ error: 'Invalid product Id!!' })
@@ -79,7 +78,7 @@ export const updateProduct = async (req, res) => {
 export const deleteProduct = async (req, res) => {
     const productId = req.params.id
     try {
-        const product=await deleteProduct(productId)
+        const product=await removeProduct(productId)
         if(!product){
             return res.status(404).json({error:'Product does not exist!!'})
         }
