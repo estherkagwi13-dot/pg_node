@@ -7,6 +7,7 @@ import './Db/database.js' //importing the pool file
 import userRoute from './Routes/userRoute.js'
 import productRoutes from './Routes/productRoutes.js'
 import categoryRoutes from './Routes/categoryRoutes.js'
+import reviewRoutes from'./Routes/reviewRoutes.js'
 /*
 import orderRoutes from './Routes/orderRoutes.js'
 */
@@ -18,6 +19,7 @@ app.use(express.json())//middleware
 app.use('/user', userRoute) 
 app.use('/product', productRoutes) 
 app.use('/category', categoryRoutes)  
+app.use('./reviews',reviewRoutes)
 /*
 app.use('/order', orderRoutes)
 */
