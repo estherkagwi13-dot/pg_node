@@ -22,8 +22,8 @@ export const insertReview = async (productId, userId, rating, comment, createdAt
 //update review
 export const updateReview = async (id, productId, userId, rating, comment, createdAt) => {
     const result = await pool.query(
-        'UPDATE reviews SET productId=COALESCE($1,productId),userId=COALESCE($2,userId),rating=COALESCE($3,rating),comment=COALESCE($4,comment),createdAt=COALESCE($5,createAt) WHERE reviewId=$6 RETURNING *',
-        [productId, userId, rating, comment, createdAt]
+        'UPDATE reviews SET productId=COALESCE($1,productId),userId=COALESCE($2,userId),rating=COALESCE($3,rating),comment=COALESCE($4,comment),createdAt=COALESCE($5,createdAt) WHERE reviewId=$6 RETURNING *',
+        [productId, userId, rating, comment, createdAt,id]
     )
     return result.rows[0]
 }

@@ -15,8 +15,8 @@ export const createReview=async(productId,userId,rating,comment,createdAt)=>{
     return review
 }
 //update review
-export const editReview=async(productId,userId,rating,comment,createdAt)=>{
-    const review=await updateReview(productId,userId,rating,comment,createdAt)
+export const editReview=async(id,productId,userId,rating,comment,createdAt)=>{
+    const review=await updateReview(id,productId,userId,rating,comment,createdAt)
     return review
 }
 //delete review

@@ -19,7 +19,7 @@ app.use(express.json())//middleware
 app.use('/user', userRoute) 
 app.use('/product', productRoutes) 
 app.use('/category', categoryRoutes)  
-app.use('./reviews',reviewRoutes)
+app.use('/reviews',reviewRoutes)
 /*
 app.use('/order', orderRoutes)
 */
