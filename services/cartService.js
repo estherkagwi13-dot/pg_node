@@ -1,4 +1,5 @@
-import {findCartByUser,insertCart,deleteCartById} from '../models/cartModel.js'
+import {findCartByUser,insertCart,deleteCartById, findCartWithOwner} from '../models/cartModel.js'
+import {findItemsWithProducts} from '../models/cartItemsModel.js'
 //pulls the user's cart
 export const getCartByUser=async(userId)=>{
     const cart =await findCartByUser(userId)
@@ -17,4 +18,15 @@ export const createCart=async(userId)=>{
 export const removeCart=async(cartId)=>{
     const cart =await deleteCartById(cartId)
     return cart
+}
+/**
+ * finds the the cart with owners name(1st join)
+ */
+export const getFullCart=async(userId)=>{
+    const cart=await findCartWithOwner(userId)
+    if(!cart){
+        return null
+}
+const items=await findItemsWithProducts(cart.cartId)
+return {...cart,items}
 }

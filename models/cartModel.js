@@ -22,3 +22,16 @@ export const deleteCartById = async (cartId) => {
     )
     return result.rows[0]
 }
+
+//
+export const findCartWithOwner = async (userId) => {
+    const result = await pool.query(
+        `SELECT c.cartId,c.createdAt,c.updatedAt,
+                u.userId, u.username, u.fullName, u.email
+            FROM cart c
+            JOIN users u ON u.userId = c.userId
+            WHERE c.userId = $1`,
+    [userId]
+    )
+    return result.rows[0]
+}

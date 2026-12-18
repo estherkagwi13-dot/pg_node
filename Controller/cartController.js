@@ -1,10 +1,10 @@
-import { getCartByUser, createCart, removeCart } from '../services/cartService.js'
+import { getFullCart, createCart, removeCart } from '../services/cartService.js'
 
 //get all  user's cart
 export const getCart = async (req, res) => {
     const userId = req.params.userId
     try {
-        const cart = await getCartByUser(userId)
+        const cart = await getFullCart(userId)
         if (!cart) {
             return res.status(404).json({ error: 'Cart Not found!!' })
         }
