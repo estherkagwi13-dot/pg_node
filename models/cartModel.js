@@ -1,10 +1,11 @@
 import pool from '../Db/database.js'
-//finds carts
+//finds cart
 export const findCartByUser = async (userId) => {
     const result = await pool.query(
         'SELECT * FROM cart WHERE userId=$1',
         [userId]
     )
+    return result.rows[0]
 }
 //creates the cart for the user
 export const insertCart = async (userId) => {
@@ -34,4 +35,14 @@ export const findCartWithOwner = async (userId) => {
     [userId]
     )
     return result.rows[0]
+}
+//pulling all carts
+export const findAllCarts=async()=>{
+    const result=await pool.query(
+        `SELECT c.cartid,c.createdat,c.updatedat,
+            u.userid,u.username,u.fullname
+            FROM cart c
+            JOIN users u ON u.userid=c.userid`
+    )
+    return result.rows
 }

@@ -1,4 +1,4 @@
-import { getFullCart, createCart, removeCart } from '../services/cartService.js'
+import { getFullCart, createCart, listCarts,removeCart } from '../services/cartService.js'
 
 //get all  user's cart
 export const getCart = async (req, res) => {
@@ -10,7 +10,8 @@ export const getCart = async (req, res) => {
         }
         return res.json(cart)
     } catch (err) {
-        if (err.code = '22P02') {
+        console.log(err.code,err.message)
+        if (err.code === '22P02') {
             return res.status(400).json({ error: 'Invalid UserId!!' })
         }
         return res.status(500).json({ error: 'Something went Wrong!!' })
@@ -24,7 +25,7 @@ export const addCart = async (req, res) => {
     }
     try {
         const cart = await createCart(userId)
-        if (cart == !null) {//check the logic here
+        if (!cart ) {//check the logic here
             return res.status(409).json({ error: 'This user has  a cart already!!' })
         }
         return res.status(201).json({
@@ -41,11 +42,20 @@ export const addCart = async (req, res) => {
         return res.status(500).json({ error: 'Something went wrong!!' })
     }
 }
+//all carts
+export const getAllCarts=async(req,res)=>{
+    try {
+        const carts=await listCarts()
+        return res.json(carts)
+    } catch (err) {
+        
+    }return res.status(500).json({error:'Something wemt wrong!!'})
+}
 //delete cart
 export const deleteCart = async (req, res) => {
-    const cartId = req.params.cartId
+    const cartId = req.param.id
     try {
-        const cartId = await removeCart(cartId)
+        const cart = await removeCart(cartId)
         if (!cart) {
             return res.status(404).json({ error: 'Cart does not exist!!' })
         }
@@ -54,7 +64,7 @@ export const deleteCart = async (req, res) => {
             cart
         })
     } catch (err) {
-        if (err.code = '22P02') {
+        if (err.code === '22P02') {
             return res.status(400).json({ error: 'Invalid cartId!!' })
         }
         if (err.code === '23503') {

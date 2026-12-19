@@ -51,11 +51,11 @@ export const deleteItemsByCart=async(cartId)=>{
 //items and products join
 export const findItemsWithProducts=async(cartId)=>{
     const result=await pool.query(
-        `SELECT ci.cartItemsId,ci.quantity,ci.addedAt,
+        `SELECT ci.cartItemId,ci.quantity,ci.addedAt,
         p.productId,p.productName,p.price,p.productDesc
         FROM cartItems ci
         JOIN products p ON p.productId=ci.productId
-        WHERE ci.cardId=$1`,
+        WHERE ci.cartId=$1`,
         [cartId]
     )
     return result.rows
