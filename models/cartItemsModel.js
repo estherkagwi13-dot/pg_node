@@ -40,14 +40,23 @@ export const updateCartItemById=async(cartItemId,quantity)=>{
     )
     return result.rows[0]
 }
-//remove items on cart
-export const deleteItemsByCart=async(cartId)=>{
+//remove 1 item on cart
+export const deleteCartItemById=async(cartitemid)=>{
     const result=await pool.query(
-        'DELETE FROM cartItems WHERE cartId=$1 RETURNING*',
-        [cartId]
+        'DELETE FROM cartItems WHERE cartitemid=$1 RETURNING*',
+        [cartitemid]
     )
     return result.rows
 }
+//empty the whole cart
+export const deleteItemsByCart=async(cartid)=>{
+    const result=await pool.query(
+        'DELETE FROM cartitems WHERE cartid=$1 RETURNING *',
+        [cartid]
+    )
+    return result.rows[0]
+}
+
 //items and products join
 export const findItemsWithProducts=async(cartId)=>{
     const result=await pool.query(
