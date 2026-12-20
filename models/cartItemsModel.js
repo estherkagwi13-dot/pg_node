@@ -1,4 +1,4 @@
-import { Result } from 'pg'
+
 import pool from '../Db/database.js'
 //all items in one cart
 export const findItemsByCart = async (cartId) => {
@@ -19,7 +19,7 @@ export const findCartitemById=async(cartItemId)=>{
 //check if the item is in the cart
 export const findItemInCart=async(cartid,productId)=>{
     const result=await pool.query(
-        'SELECT * FROM cartItems WHERE cartId=$1 AAND productId=$2',
+        'SELECT * FROM cartItems WHERE cartId=$1 AND productId=$2',
         [cartid,productId]
     )
     return result.rows[0]
@@ -27,7 +27,7 @@ export const findItemInCart=async(cartid,productId)=>{
 //add item in the cart
 export const insertcartItem=async(cartId,productId,quantity)=>{
     const result=await pool.query(
-        'INSERT INTO cartItems(cartId,product,quantity)VALUES($1,$2,$3) RETURNING *',
+        'INSERT INTO cartItems(cartId,productId,quantity)VALUES($1,$2,$3) RETURNING *',
         [cartId,productId,quantity]
     )
     return result.rows[0]
@@ -35,8 +35,8 @@ export const insertcartItem=async(cartId,productId,quantity)=>{
 //change quantity of items in the cart
 export const updateCartItemById=async(cartItemId,quantity)=>{
     const result=await pool.query(
-        'UPDATE cartItems SET quantity=COALESCE($1,quantity),WHERE cartItemId=$2 RETURNING *',
-        [cartItemId,quantity]
+        'UPDATE cartItems SET quantity=COALESCE($1,quantity)WHERE cartItemId=$2 RETURNING *',
+        [quantity,cartItemId]
     )
     return result.rows[0]
 }
@@ -46,7 +46,7 @@ export const deleteCartItemById=async(cartitemid)=>{
         'DELETE FROM cartItems WHERE cartitemid=$1 RETURNING*',
         [cartitemid]
     )
-    return result.rows
+    return result.rows[0]
 }
 //empty the whole cart
 export const deleteItemsByCart=async(cartid)=>{
@@ -54,7 +54,7 @@ export const deleteItemsByCart=async(cartid)=>{
         'DELETE FROM cartitems WHERE cartid=$1 RETURNING *',
         [cartid]
     )
-    return result.rows[0]
+    return result.rows
 }
 
 //items and products join

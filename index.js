@@ -9,6 +9,7 @@ import productRoutes from './Routes/productRoutes.js'
 import categoryRoutes from './Routes/categoryRoutes.js'
 import reviewRoutes from'./Routes/reviewRoutes.js'
 import cartRoutes from './Routes/cartRoutes.js'
+import cartItemsRoutes from './Routes/cartItemsRoutes.js'
 /*
 import orderRoutes from './Routes/orderRoutes.js'
 */
@@ -22,6 +23,7 @@ app.use('/product', productRoutes)
 app.use('/category', categoryRoutes)  
 app.use('/reviews',reviewRoutes)
 app.use('/cart',cartRoutes)
+app.use('/cart-items',cartItemsRoutes)
 /*
 app.use('/order', orderRoutes)
 */

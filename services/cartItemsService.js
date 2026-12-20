@@ -12,14 +12,14 @@ export const listCartItems=async(cartid)=>{
     return items
 }
 //get one item
-export const gercartItem=async(cartitemid)=>{
+export const getcartItem=async(cartitemid)=>{
     const item=await findCartitemById(cartitemid)
     return item
 }
 //add  a product in a cart(quantity)
 export const addItemToCart=async(cartid,productid,quantity)=>{
     if(quantity<1){
-        return{error:'Invalid Quantity!!'}
+        return{error:'invalidQuantity!!'}
     }
     const existing=await findItemInCart(cartid,productid)
     if(existing){
@@ -32,7 +32,7 @@ export const addItemToCart=async(cartid,productid,quantity)=>{
 //change the quantity of an item
 export const editCartItem=async(cartitemid,quantity)=>{
     if(quantity<1){
-        return {error:'Invalid Quantity!!'}
+        return {error:'invalidQuantity!!'}
     }
     const item=await updateCartItemById(cartitemid,quantity)
     return{item}
@@ -43,7 +43,7 @@ export const removeCartItem=async(cartitemid)=>{
     return item
 }
 //empty the whole cart
-export const clearCart=async=async(cartid)=>{
+export const clearCart=async(cartid)=>{
     const items=await deleteItemsByCart(cartid)
     return items
 }
