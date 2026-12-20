@@ -21,9 +21,11 @@ export const getProduct = async (req, res) => {
             return res.status(404).json({ error: 'Product Not found!!' })
         } return res.json(product)
     } catch (err) {
+        console.log(err.code,err.message)
         if (err.code === '22P02') {
             return res.status(400).json({ error: 'Invalid Product Id!!' })
-        } return res.status(500).json({ error: 'Something went wrong!!' })
+        } 
+        return res.status(500).json({ error: 'Something went wrong!!' })
     }
 }
 
@@ -63,7 +65,7 @@ export const updateProduct = async (req, res) => {
     const id = req.params.id
     const { newProductName, newProductDesc, newPrice, newCategoryid, newUserid, newStock } = req.body
     try {
-        const product = await editProduct(id,newProductName, newPrice, newProductDesc, newStock, newCategoryid, newUserid)
+        const product = await editProduct(id, newProductName, newPrice, newProductDesc, newStock, newCategoryid, newUserid)
         if (!product) {
             return res.status(404).json({ error: 'Product Not found!!' })
         } return res.json(product)
@@ -78,21 +80,21 @@ export const updateProduct = async (req, res) => {
 export const deleteProduct = async (req, res) => {
     const productId = req.params.id
     try {
-        const product=await removeProduct(productId)
-        if(!product){
-            return res.status(404).json({error:'Product does not exist!!'})
+        const product = await removeProduct(productId)
+        if (!product) {
+            return res.status(404).json({ error: 'Product does not exist!!' })
         }
         return res.json({
-            message:'Product Deleted Successfully!!',
+            message: 'Product Deleted Successfully!!',
             product
         })
     } catch (err) {
-        if(err.code==='22P02'){
-            return res.status(400).json({error:'Invalid Product Id!!'})
+        if (err.code === '22P02') {
+            return res.status(400).json({ error: 'Invalid Product Id!!' })
         }
-        if(err.code==='23503'){
-            return res.status(409).json({error:'This product is linked to other records!!'})
+        if (err.code === '23503') {
+            return res.status(409).json({ error: 'This product is linked to other records!!' })
         }
-        return res.status(500).json({error:'Something went wrong!!'})
+        return res.status(500).json({ error: 'Something went wrong!!' })
     }
 }
