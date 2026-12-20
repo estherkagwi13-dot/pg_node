@@ -21,7 +21,6 @@ export const getProduct = async (req, res) => {
             return res.status(404).json({ error: 'Product Not found!!' })
         } return res.json(product)
     } catch (err) {
-        console.log(err.code,err.message)
         if (err.code === '22P02') {
             return res.status(400).json({ error: 'Invalid Product Id!!' })
         } 

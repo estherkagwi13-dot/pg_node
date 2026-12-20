@@ -2,21 +2,25 @@ import pool from '../Db/database.js'
 //all products
 export const findAllProduct = async () => {
     const result = await pool.query(
-      `SELECT p.productid,p.productname,p.price,p.productdesc,p.stock,p.categoryid,
+        `SELECT p.productid,p.productname,p.price,p.productdesc,p.stock,p.categoryid,
+                c.categoryname,
                u.userid,u.username AS sellername
                FROM products p
-               JOIN users u ON u.userid=p.userid`
+               JOIN users u ON u.userid=p.userid
+               JOIN categories c ON c.categoryid=p.categoryid`
     )
     return result.rows
 }
 //product by id
 export const findProductById = async (productid) => {
     const result = await pool.query(
-       // 'SELECT * FROM products WHERE productid=$1',
-       `SELECT p.productid,p.productname,p.price,p.productdesc,p.stock,p.categoryid,
+        // 'SELECT * FROM products WHERE productid=$1',
+        `SELECT p.productid,p.productname,p.price,p.productdesc,p.stock,p.categoryid,
+        c.categoryname,
         u.userid,u.username AS sellername, u.fullname AS sellerfullname
         FROM products p
         JOIN users u ON u.userid=p.userid
+        JOIN categories c ON c.categoryid=p.categoryid
         WHERE p.productid=$1`,
         [productid]
     )
