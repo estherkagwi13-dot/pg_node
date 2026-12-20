@@ -15,7 +15,7 @@ export const findAllProduct = async () => {
 export const findProductById = async (productid) => {
     const result = await pool.query(
         // 'SELECT * FROM products WHERE productid=$1',
-        `SELECT p.productid,p.productname,p.price,p.productdesc,p.stock,p.categoryid,
+        `SELECT p.productname,p.price,p.productdesc,p.stock,
         c.categoryname,
         u.userid,u.username AS sellername, u.fullname AS sellerfullname
         FROM products p
