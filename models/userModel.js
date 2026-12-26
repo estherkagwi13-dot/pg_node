@@ -46,3 +46,11 @@ export const deleteUserById = async (id) => {
    return result.rows[0]
 }
 
+//find the user by email & password hash for login purposes
+export const findUserForLogin=async(email)=>{
+   const result=await pool.query(
+      'SELECT * FROM users WHERE email=$1',
+      [email]
+   )
+   return result.rows[0]
+}

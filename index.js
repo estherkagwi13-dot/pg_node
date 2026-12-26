@@ -11,6 +11,7 @@ import reviewRoutes from'./Routes/reviewRoutes.js'
 import cartRoutes from './Routes/cartRoutes.js'
 import cartItemsRoutes from './Routes/cartItemsRoutes.js'
 import orderRoutes from './Routes/orderRoutes.js'
+import authRoutes from './Routes/authRoutes.js'
 const app = express()
   
 app.use(express.json())//middleware
@@ -23,6 +24,7 @@ app.use('/reviews',reviewRoutes)
 app.use('/cart',cartRoutes)
 app.use('/cart-items',cartItemsRoutes)
 app.use('/order', orderRoutes)
+app.use('/auth',authRoutes)
 
 //endpoints
 app.get('/health', (req, res) => {
@@ -33,3 +35,4 @@ app.get('/health', (req, res) => {
 const port=process.env.PORT
 app.listen(port,()=>console.log(chalk.cyanBright(`server is running on http://localhost:${port}`)))
 
+//console.log(process.env.JWT_SECRET?'secret loaded':'secret missing')  
